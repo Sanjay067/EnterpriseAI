@@ -1,0 +1,22 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: govrag-db
+    restart: unless-stopped
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: ${DB_NAME:-govrag}
+      POSTGRES_USER: ${DB_SUPERUSER:-govrag_admin}
+      POSTGRES_PASSWORD: ${DB_SUPERUSER_PASSWORD:-admin_dev_password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/init-db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_SUPERUSER:-govrag_admin} -d ${DB_NAME:-govrag}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
