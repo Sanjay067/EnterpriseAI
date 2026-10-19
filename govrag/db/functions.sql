@@ -30,7 +30,14 @@ CREATE OR REPLACE FUNCTION trg_verify_sub_kb_cardinality()
 RETURNS TRIGGER AS $$
 DECLARE
     v_count INT;
+    v_kb_status lifecycle_status;
 BEGIN
+    -- If the parent KB is deleted, soft-deleted sub-KBs are expected
+    SELECT status INTO v_kb_status FROM kbs WHERE kb_id = NEW.kb_id;
+    IF v_kb_status = 'deleted' THEN
+        RETURN NEW;
+    END IF;
+
     SELECT COUNT(DISTINCT type) INTO v_count
     FROM sub_kbs WHERE kb_id = NEW.kb_id AND status != 'deleted';
 

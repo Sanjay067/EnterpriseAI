@@ -11,6 +11,7 @@ from typing import Sequence, Union
 from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
+from sqlalchemy.util.concurrency import await_only
 from pgvector.sqlalchemy import Vector
 
 revision: str = '001_initial_schema'
@@ -19,21 +20,48 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
+def execute_sql_script(bind, sql_text: str) -> None:
+    """Execute raw multi-statement SQL script using asyncpg driver connection."""
+    driver_conn = bind.connection.driver_connection
+    await_only(driver_conn.execute(sql_text))
+
+
 def upgrade() -> None:
+    bind = op.get_bind()
+
     # 1. Extensions
     op.execute('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"')
     op.execute('CREATE EXTENSION IF NOT EXISTS "pgcrypto"')
     op.execute('CREATE EXTENSION IF NOT EXISTS "vector"')
 
-    # 2. ENUMs
-    sub_kb_type = postgresql.ENUM('document', 'structured_records', 'transaction_logs', name='sub_kb_type')
-    sub_kb_type.create(op.get_bind(), checkfirst=True)
+    # 2. Custom Types / ENUMs
+    execute_sql_script(
+        bind,
+        """
+        DO $$ BEGIN
+            CREATE TYPE sub_kb_type AS ENUM ('document', 'structured_records', 'transaction_logs');
+        EXCEPTION WHEN duplicate_object THEN NULL;
+        END $$;
+        DO $$ BEGIN
+            CREATE TYPE lifecycle_status AS ENUM ('active', 'suspended', 'deleted');
+        EXCEPTION WHEN duplicate_object THEN NULL;
+        END $$;
+        DO $$ BEGIN
+            CREATE TYPE version_status AS ENUM ('pending', 'approving', 'approved', 'superseded', 'rejected');
+        EXCEPTION WHEN duplicate_object THEN NULL;
+        END $$;
+        """,
+    )
 
-    lifecycle_status = postgresql.ENUM('active', 'suspended', 'deleted', name='lifecycle_status')
-    lifecycle_status.create(op.get_bind(), checkfirst=True)
-
-    version_status = postgresql.ENUM('pending', 'approving', 'approved', 'superseded', 'rejected', name='version_status')
-    version_status.create(op.get_bind(), checkfirst=True)
+    sub_kb_type = postgresql.ENUM(
+        'document', 'structured_records', 'transaction_logs', name='sub_kb_type', create_type=False
+    )
+    lifecycle_status = postgresql.ENUM(
+        'active', 'suspended', 'deleted', name='lifecycle_status', create_type=False
+    )
+    version_status = postgresql.ENUM(
+        'pending', 'approving', 'approved', 'superseded', 'rejected', name='version_status', create_type=False
+    )
 
     # 3. Tables
     # Organizations
@@ -325,11 +353,11 @@ def upgrade() -> None:
     # 4. Functions & Triggers
     sql_dir = Path(__file__).parent.parent.parent
     functions_sql = (sql_dir / 'functions.sql').read_text(encoding='utf-8')
-    op.execute(functions_sql)
+    execute_sql_script(bind, functions_sql)
 
-    # 5. Row-Level Security Policies
+    # 5. Row-Level Security Policies & Role Privileges
     rls_sql = (sql_dir / 'rls.sql').read_text(encoding='utf-8')
-    op.execute(rls_sql)
+    execute_sql_script(bind, rls_sql)
 
 
 def downgrade() -> None:

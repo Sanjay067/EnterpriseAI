@@ -87,6 +87,7 @@ def get_app_session_factory() -> async_sessionmaker[AsyncSession]:
 async def trusted_session(
     user_id: UUID,
     org_id: UUID,
+    session_factory: async_sessionmaker[AsyncSession] | None = None,
 ) -> AsyncGenerator[AsyncSession, None]:
     """Open a session as govrag_app with transaction-scoped RLS identity.
 
@@ -99,7 +100,7 @@ async def trusted_session(
       - Exception: rolls back.
       - set_config with is_local=true ensures context is cleared at txn end.
     """
-    factory = get_app_session_factory()
+    factory = session_factory or get_app_session_factory()
     async with factory() as session:
         async with session.begin():
             # Parameterized context injection — this is the trust boundary
