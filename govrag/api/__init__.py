@@ -1,0 +1,1 @@
+"""GovRAG FastAPI application package."""
