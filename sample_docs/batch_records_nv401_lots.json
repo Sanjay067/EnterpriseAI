@@ -1,0 +1,67 @@
+[
+  {
+    "identifier": "LOT-NV401-2026-08A",
+    "entity_type": "ColdChainBatchRecord",
+    "attributes": {
+      "product_code": "NV-401",
+      "formulation_type": "mRNA-Lipid-Nanoparticle",
+      "vial_fill_count": 25000,
+      "fill_volume_ml": 0.5,
+      "target_storage_temp_c": -80.0,
+      "min_recorded_temp_c": -82.4,
+      "max_recorded_temp_c": -77.8,
+      "excursion_count": 0,
+      "ribogreen_encapsulation_pct": 96.2,
+      "sterility_test_result": "PASS_NO_GROWTH_14D",
+      "endotoxin_eu_per_ml": 0.04,
+      "release_status": "RELEASED_FOR_CLINICAL_TRIAL",
+      "qualified_person_signer": "admin@novavita.bio",
+      "lot_certification_date": "2026-11-08T14:30:00Z"
+    }
+  },
+  {
+    "identifier": "LOT-NV401-2026-08B",
+    "entity_type": "ColdChainBatchRecord",
+    "attributes": {
+      "product_code": "NV-401",
+      "formulation_type": "mRNA-Lipid-Nanoparticle",
+      "vial_fill_count": 24800,
+      "fill_volume_ml": 0.5,
+      "target_storage_temp_c": -80.0,
+      "min_recorded_temp_c": -81.9,
+      "max_recorded_temp_c": -74.1,
+      "excursion_count": 1,
+      "excursion_duration_mins": 4.5,
+      "excursion_classification": "NORMAL_OPERATIONAL_FLUCTUATION",
+      "ribogreen_encapsulation_pct": 95.8,
+      "sterility_test_result": "PASS_NO_GROWTH_14D",
+      "endotoxin_eu_per_ml": 0.05,
+      "release_status": "RELEASED_UNDER_CONCESSION",
+      "qualified_person_signer": "admin@novavita.bio",
+      "lot_certification_date": "2026-11-09T09:15:00Z"
+    }
+  },
+  {
+    "identifier": "LOT-NV401-2026-09A",
+    "entity_type": "ColdChainBatchRecord",
+    "attributes": {
+      "product_code": "NV-401",
+      "formulation_type": "mRNA-Lipid-Nanoparticle",
+      "vial_fill_count": 30000,
+      "fill_volume_ml": 0.5,
+      "target_storage_temp_c": -80.0,
+      "min_recorded_temp_c": -83.1,
+      "max_recorded_temp_c": -58.2,
+      "excursion_count": 1,
+      "excursion_duration_mins": 22.0,
+      "excursion_classification": "CRITICAL_EXCURSION_LEVEL_2",
+      "ribogreen_encapsulation_pct": 89.1,
+      "sterility_test_result": "IN_TESTING",
+      "endotoxin_eu_per_ml": 0.04,
+      "release_status": "QUARANTINED_INVESTIGATION_PENDING",
+      "qualified_person_signer": null,
+      "lot_certification_date": null
+    }
+  }
+]
+

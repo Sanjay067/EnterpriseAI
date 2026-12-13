@@ -20,8 +20,11 @@ test-invariants:
 
 lint:
 	ruff check .
-	mypy govrag/
+	mypy server/
 
 clean:
 	docker compose down -v
 	rm -rf __pycache__ .pytest_cache .mypy_cache
+
+clean-data:
+	python scripts/clean_slate.py

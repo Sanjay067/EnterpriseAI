@@ -13,8 +13,8 @@ env/
 
 # Node
 node_modules/
-ui/dist/
-ui/.vite/
+client/dist/
+client/.vite/
 
 # Environment
 .env

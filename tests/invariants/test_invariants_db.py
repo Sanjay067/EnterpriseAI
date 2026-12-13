@@ -5,12 +5,12 @@ import pytest
 from sqlalchemy import text, select
 from sqlalchemy.exc import ProgrammingError, IntegrityError, DBAPIError
 
-from govrag.db.models.document import Chunk, Block, Version
-from govrag.db.models.records import StructuredRecord
-from govrag.db.models.transactions import TransactionLog
-from govrag.db.models.provenance import Provenance
-from govrag.db.models.enums import LifecycleStatus, VersionStatus, SubKBType
-from govrag.policy.engine import PolicyEngine
+from server.db.models.document import Chunk, Block, Version
+from server.db.models.records import StructuredRecord
+from server.db.models.transactions import TransactionLog
+from server.db.models.provenance import Provenance
+from server.db.models.enums import LifecycleStatus, VersionStatus, SubKBType
+from server.policy.engine import PolicyEngine
 
 pytestmark = pytest.mark.asyncio
 
@@ -96,7 +96,7 @@ async def test_i6_audit_immutability(admin_session, app_session):
     await app_session.rollback()
 
     # 2. Insert a real audit event via write_audit_entry
-    from govrag.audit.chain import AuditEvent, write_audit_entry
+    from server.audit.chain import AuditEvent, write_audit_entry
 
     test_org_id = uuid.uuid4()
     await admin_session.execute(

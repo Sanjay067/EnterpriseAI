@@ -5,8 +5,8 @@ import pytest_asyncio
 from sqlalchemy.pool import NullPool
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from govrag.core.config import get_settings
-from govrag.db.session import trusted_session
+from server.core.config import get_settings
+from server.db.session import trusted_session
 
 
 @pytest.fixture(scope="session")

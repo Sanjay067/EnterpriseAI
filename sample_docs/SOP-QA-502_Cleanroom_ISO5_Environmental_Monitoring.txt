@@ -1,0 +1,30 @@
+SOP-QA-502: ISO Class 5 Cleanroom Environmental Monitoring and Particulate Limits
+Document Number: SOP-QA-502
+Version: 1.0
+Effective Date: November 12, 2026
+Target Repository: Quality Assurance & GxP SOPs
+Governing Standards: ISO 14644-1:2015, EU GMP Annex 1 (2022 Revision), FDA Guidance for Aseptic Processing (cGMP)
+
+1. OBJECTIVE & AREA CLASSIFICATION
+This Standard Operating Procedure sets forth the continuous airborne particulate limits, viable microbial surface thresholds, and corrective action workflows for all Grade A / ISO Class 5 aseptic filling suites operating at Novavita BioPharma manufacturing facilities.
+
+2. AIRBORNE PARTICULATE THRESHOLDS (NON-VIABLE)
+Continuous real-time optical particle counters (OPC) installed in the Grade A critical laminar airflow zone (air velocity 0.45 m/s +/- 20%) must maintain the following limits during dynamic (in-operation) filling:
+- Cumulative particles >= 0.5 microns: Maximum permissible limit is 3,520 particles per cubic meter of air.
+- Cumulative particles >= 5.0 microns: Maximum permissible limit is 29 particles per cubic meter of air.
+
+Any single reading exceeding 3,520 particles/m3 for >= 0.5 microns lasting greater than 30 consecutive seconds automatically triggers an Alert Level 1 notification. A sustained reading exceeding 4,000 particles/m3 for > 60 seconds triggers an immediate Action Level 2 stoppage of the automated sterile filling line.
+
+3. VIABLE MICROBIAL MONITORING LIMITS
+Active air sampling, settle plates, and contact glove prints must satisfy the following microbiological recovery limits during Grade A operations:
+- Active Air Sample (1,000 liters sampled): Target < 1 CFU (Colony Forming Unit). Any count >= 1 CFU requires immediate root-cause investigation.
+- 90mm Settle Plates (up to 4-hour exposure): Target < 1 CFU per plate.
+- 5-Finger Glove Touch Plates (both hands post-intervention): Zero (0) CFU permissible. Any growth mandates immediate operator desanitization and batch evaluation.
+
+4. INVESTIGATION AND CAPA ESCALATION
+In the event of an Action Level excursion:
+1. Automated filling line interlocks halt product conveyance immediately.
+2. Vials exposed within the laminar airflow zone between the last verified compliant monitoring cycle and the excursion timestamp must be segregated and quarantined under Lot Code HOLD-QA-EXC.
+3. Quality Assurance must initiate a formal Deviation Report within 4 hours.
+4. Line resumption requires positive clearance by the QA Director and Qualified Person (QP) under Four-Eyes Review protocol.
+

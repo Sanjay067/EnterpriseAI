@@ -2,9 +2,9 @@
 
 import uuid
 import pytest
-from govrag.policy.oracle import AuthorizationOracle, UserContext, KBContext
-from govrag.audit.verifier import AuditVerifier, ChainVerificationError
-from govrag.db.models.audit import AuditCheckpoint
+from server.policy.oracle import AuthorizationOracle, UserContext, KBContext
+from server.audit.verifier import AuditVerifier, ChainVerificationError
+from server.db.models.audit import AuditCheckpoint
 
 
 def test_i1_and_i8_deny_by_default_and_scope():

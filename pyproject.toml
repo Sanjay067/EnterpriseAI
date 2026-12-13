@@ -1,5 +1,5 @@
 [project]
-name = "govrag"
+name = "server"
 version = "0.1.0"
 description = "Governed RAG & Heterogeneous Memory — Pre-Authorized Multi-Agent Retrieval with PostgreSQL RLS"
 requires-python = ">=3.12"
@@ -51,6 +51,10 @@ dev = [
     "pandas>=2.2.0",
     "numpy>=2.0.0",
 ]
+
+[tool.setuptools.packages.find]
+include = ["server*"]
+exclude = ["client*", "deploy*", "tests*", "scripts*"]
 
 [build-system]
 requires = ["setuptools>=75.0"]

@@ -18,5 +18,47 @@ services:
       timeout: 3s
       retries: 10
 
+  backend:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.backend
+    container_name: govrag-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-govrag}
+      DB_SUPERUSER: ${DB_SUPERUSER:-govrag_admin}
+      DB_SUPERUSER_PASSWORD: ${DB_SUPERUSER_PASSWORD:-admin_dev_password}
+      DB_APP_USER: ${DB_APP_USER:-govrag_app}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:-app_dev_password}
+      APP_ENV: production
+      LOG_LEVEL: info
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      RERANKER_MODEL: ${RERANKER_MODEL:-qwen/qwen3.8-27b}
+      GENERATION_MODEL: ${GENERATION_MODEL:-qwen/qwen3.8-27b}
+    volumes:
+      - ./server:/app/server
+      - ./scripts:/app/scripts
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.frontend
+    container_name: govrag-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
 volumes:
   pgdata:
