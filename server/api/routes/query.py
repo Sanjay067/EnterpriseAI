@@ -18,6 +18,7 @@ from pydantic import BaseModel
 from sqlalchemy import select, text
 
 from server.policy.engine import PolicyEngine
+from server.core.config import get_settings
 from server.db.session import trusted_session, get_admin_session_factory
 from server.db.models.kb import KnowledgeBase
 from server.db.models.document import Chunk
@@ -274,8 +275,9 @@ async def execute_query(req: QueryRequest) -> dict[str, Any]:
         )
 
     # -------------------------------------------------------------------------
-    # 5. Answer Synthesis (Groq Qwen-27B or Gemini)
+    # 5. Answer Synthesis (Groq or Gemini fallback)
     # -------------------------------------------------------------------------
+    settings = get_settings()
     answer: str | None = None
     if req.synthesize and evidence_items:
         generation_svc = get_generation_service()
@@ -283,6 +285,8 @@ async def execute_query(req: QueryRequest) -> dict[str, Any]:
             query=req.query,
             evidence=evidence_items,
         )
+
+    is_extractive = bool(answer and answer.startswith("**Synthesis for governed query:**"))
 
     # -------------------------------------------------------------------------
     # 6. Audit chain entry
@@ -309,13 +313,20 @@ async def execute_query(req: QueryRequest) -> dict[str, Any]:
         await session.commit()
 
     # Dynamic multi-agent execution trace for transparent UI process flow
+    reranker_label = settings.reranker_model or "configured reranker"
+    synth_label = (
+        "extractive fallback"
+        if is_extractive
+        else f"{settings.reranker_model} / {settings.generation_model}"
+    )
+
     agent_trace = [
         {
             "step": 1,
             "agent": "Pre-Authorization Guard",
             "plane": "security",
             "status": "passed",
-            "detail": f"Zero-trust enclave verified identity. Filtered {len(effective_kbs)} of {len(authorized_kbs)} authorized repositories.",
+            "detail": f"Pre-auth gate verified active grants. Scoped retrieval to {len(effective_kbs)} of {len(authorized_kbs)} authorized repositories.",
             "kbs": [kb_name_map.get(k, str(k)) for k in effective_kbs],
         },
         {
@@ -323,7 +334,7 @@ async def execute_query(req: QueryRequest) -> dict[str, Any]:
             "agent": "Semantic Query Planner",
             "plane": "orchestration",
             "status": "complete",
-            "detail": f"Formulated {len(query_variants)} semantic sub-queries for distributed sub-KB scanning.",
+            "detail": f"Generated {len(query_variants)} query formulation(s) for retrieval inspection.",
             "variants": query_variants,
         },
         {
@@ -331,35 +342,43 @@ async def execute_query(req: QueryRequest) -> dict[str, Any]:
             "agent": "Document Sub-Agent",
             "plane": "document",
             "status": "complete",
-            "detail": f"Scanned vector embeddings and document blocks. Retrieved {doc_count} relevant policy chunks.",
+            "detail": f"Retrieved {doc_count} document chunk(s) via {'pgvector cosine similarity' if has_vector_results else 'keyword fallback'} under PostgreSQL RLS.",
         },
         {
             "step": 4,
             "agent": "Structured Record Sub-Agent",
             "plane": "record",
             "status": "complete",
-            "detail": f"Queried relational sub-stores. Found {rec_count} matching entities.",
+            "detail": f"Queried RLS-enforced JSONB records. Matched {rec_count} entities.",
         },
         {
             "step": 5,
             "agent": "Transaction Log Sub-Agent",
             "plane": "transaction_log",
             "status": "complete",
-            "detail": f"Audited tamper-evident event chains. Matched {log_count} event entries.",
+            "detail": f"Queried RLS-enforced transaction logs. Matched {log_count} event entries.",
         },
         {
             "step": 6,
-            "agent": "Groq Cross-Evaluator & Reranker",
+            "agent": "Evidence Reranker",
             "plane": "reasoning",
-            "status": "complete",
-            "detail": "Cross-evaluated evidence relevance using Qwen-27B reasoning.",
+            "status": "complete" if evidence_items else "skipped",
+            "detail": (
+                f"Reranked {len(evidence_items)} evidence items using {reranker_label}."
+                if evidence_items
+                else "Skipped reranking because no evidence items matched."
+            ),
         },
         {
             "step": 7,
             "agent": "Governed Synthesis Agent",
             "plane": "synthesis",
-            "status": "complete",
-            "detail": "Synthesized citation-grounded response with cryptographic provenance tracking.",
+            "status": "complete" if (req.synthesize and evidence_items) else "skipped",
+            "detail": (
+                f"Synthesized citation-grounded response ({synth_label})."
+                if (req.synthesize and evidence_items)
+                else "Synthesis skipped (no evidence matched or raw evidence mode)."
+            ),
         },
     ]
 

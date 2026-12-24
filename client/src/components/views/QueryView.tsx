@@ -222,7 +222,7 @@ export const QueryView: React.FC<QueryViewProps> = ({
                           </div>
                           <div className="flex items-center gap-2">
                             <span className="text-teal-600 dark:text-teal-400 font-medium text-[11px]">
-                              Clearance Verified
+                              {msg.agent_trace.length} Pipeline Steps · Verified
                             </span>
                             <span className="material-symbols-outlined text-[16px]">
                               {expandedTraceIdx === idx ? 'expand_less' : 'expand_more'}
@@ -231,19 +231,69 @@ export const QueryView: React.FC<QueryViewProps> = ({
                         </button>
 
                         {expandedTraceIdx === idx && (
-                          <div className="p-3.5 pt-1 flex flex-col gap-2 border-t border-slate-200 dark:border-[#334155] text-xs">
-                            <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                              <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
-                              <span>Role permissions verified for <strong>{selectedUser?.role || 'Active Persona'}</strong></span>
-                            </div>
-                            <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                              <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
-                              <span>Filtered unapproved drafts and restricted repositories</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                              <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
-                              <span>Grounded citations against verified organization documentation</span>
-                            </div>
+                          <div className="p-3.5 pt-2.5 flex flex-col gap-2.5 border-t border-slate-200 dark:border-[#334155] text-xs">
+                            {msg.agent_trace.map((step) => (
+                              <div
+                                key={step.step}
+                                className="flex items-start gap-2.5 text-slate-700 dark:text-slate-300"
+                              >
+                                <span
+                                  className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-mono font-bold flex-shrink-0 mt-0.5 ${
+                                    step.status === 'skipped'
+                                      ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                                      : 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30'
+                                  }`}
+                                >
+                                  {step.step}
+                                </span>
+                                <div className="flex-1 min-w-0 flex flex-col gap-1">
+                                  <div className="flex items-center flex-wrap gap-1.5">
+                                    <span className="font-semibold text-slate-800 dark:text-slate-100">
+                                      {step.agent}
+                                    </span>
+                                    <span className="px-1.5 py-0.2 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-mono text-[10px]">
+                                      {step.plane}
+                                    </span>
+                                    <span
+                                      className={`font-mono text-[10px] uppercase ${
+                                        step.status === 'skipped'
+                                          ? 'text-slate-400'
+                                          : 'text-teal-600 dark:text-teal-400 font-semibold'
+                                      }`}
+                                    >
+                                      {step.status}
+                                    </span>
+                                  </div>
+                                  <p className="text-[11.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    {step.detail}
+                                  </p>
+                                  {step.kbs && step.kbs.length > 0 && (
+                                    <div className="flex flex-wrap gap-1 pt-0.5">
+                                      {step.kbs.map((kbName, kbIdx) => (
+                                        <span
+                                          key={kbIdx}
+                                          className="px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-300/60 dark:border-teal-500/30 text-[10px] font-medium"
+                                        >
+                                          {kbName}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  )}
+                                  {step.variants && step.variants.length > 1 && (
+                                    <div className="flex flex-wrap gap-1 pt-0.5">
+                                      {step.variants.slice(1).map((variant, vIdx) => (
+                                        <span
+                                          key={vIdx}
+                                          className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[10px] italic"
+                                        >
+                                          &ldquo;{variant}&rdquo;
+                                        </span>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            ))}
                           </div>
                         )}
                       </div>
